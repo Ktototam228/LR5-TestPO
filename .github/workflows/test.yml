@@ -1,31 +1,43 @@
+
 name: Automated UI Tests
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
+
     steps:
+      # Получение исходного кода репозитория
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Установка Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # Обновление pip и установка зависимостей
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install playwright
 
+      # Установка браузера Chromium и системных зависимостей
       - name: Install Playwright browser
         run: |
           python -m playwright install --with-deps chromium
 
+      # Запуск автоматизированных тестов
       - name: Run automated tests
         run: |
           pytest -v
